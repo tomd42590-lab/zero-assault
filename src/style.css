@@ -455,6 +455,24 @@ input[type='range'] {
 .ammo b {
   color: var(--acid);
 }
+/* Reserve the bottom right corner for the host's links, without covering the weapon belt. */
+.hosted .ammo {
+  right: auto;
+  left: 0;
+  bottom: 3.95em;
+  border-right: none;
+  border-left: 3px solid var(--acid);
+  height: 3.25em;
+}
+.hosted .location {
+  top: 4%;
+  bottom: auto;
+}
+@media (max-height: 360px) {
+  .hosted .sheet.supply {
+    font-size: 0.93em;
+  }
+}
 .ammo small {
   white-space: nowrap;
 }

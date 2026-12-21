@@ -15,6 +15,8 @@ import { brand, icon } from './ui/icons'
 import { Preferences, readSettings } from './ui/settings'
 
 function boot() {
+  // Leave the public hosting badge its own space. Other deployments keep the original layout.
+  if (location.hostname.endsWith('.deed.page')) document.documentElement.classList.add('hosted')
   const settings = readSettings(),
     game = new Game(settings),
     hud = new Hud(settings),
