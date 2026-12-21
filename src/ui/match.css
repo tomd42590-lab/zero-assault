@@ -1,2 +1,313 @@
-.sheet.supply{width:min(59em,89vw);padding:1.2em 1.7em}.supply header{margin-bottom:.9em}.supply header span{color:#b4c7ca}.cash{font:bold 1.5em Arial;color:var(--acid);margin-left:auto}#counter{font:bold 1.13em Arial;font-variant-numeric:tabular-nums}.supply #counter{padding:.35em .65em;background:#ffffff14;color:white}.stock{display:grid;grid-template-columns:repeat(3,1fr);gap:.55em}.goods{padding:.53em .8em .53em .53em;text-align:left;background:linear-gradient(105deg,#2e4251,#1a2c39);border:1px solid #a7d6ea35;gap:.7em;min-height:4.25em;justify-content:flex-start;font-weight:600}.goods .i{height:2.6em;width:2.6em;color:#e0ebeb;stroke-width:1.4}.goods span{font-size:.98em;white-space:nowrap}.goods small{display:block;margin-top:.25em;font-size:.74em;color:#a4bac5;font-weight:500}.goods b{color:var(--acid);margin-left:auto;font:bold 1em Arial,sans-serif}.goods:disabled:not(.owned){background:#020b1526;border-color:#ffffff0e;color:#9aacb6}.goods:disabled:not(.owned) b{color:#859aa7}.goods:disabled:not(.owned) .i{color:#798c99}.goods.owned{background:#c7f33f0f;border-color:#cefa4f8a}.sheet footer{display:flex;justify-content:space-between;align-items:center;gap:1em;margin-top:1em}.supply footer span{color:var(--muted);font-size:.88em}.supply footer button{min-height:2.85em}.report,.outcome{width:min(40em,82vw);padding:1.9em 2.3em}.report .micro,.outcome .micro{letter-spacing:.13em}.report header,.outcome header{margin:.65em 0}.report header h2,.outcome header h2{color:var(--acid);font-size:2.4em;letter-spacing:.025em;font-weight:900}.defeat header h2{color:var(--hot)}.report header strong,.outcome header strong{font:900 2.5em Arial}.outcome header strong{margin-left:auto}.report header strong span,.outcome header strong span{color:#7d95a4}.grade{font:italic 1000 4.6em/.98 Arial,sans-serif;margin-left:auto;color:var(--acid);text-shadow:4px 4px #9bd43a40}.metrics,.timeline{display:flex;gap:.4em}.timeline i{height:.32em;background:#fff2;flex:1}.timeline i.victory{background:var(--acid)}.timeline i.loss{background:var(--hot)}.metrics{margin:1.35em 0}.metrics div{flex:1;background:#ffffff0b;padding:.75em 1em;border-left:2px solid #9bb4c65e}.metrics small{color:var(--muted)}.metrics b{display:block;font:800 1.78em/1.45 Arial}.outcome p{margin:1.5em 0}.outcome .primary{margin-left:auto}.shop{left:8%;top:54%}.status.critical{border-color:var(--hot);color:var(--hot)}#condition .i{width:1.65em;height:1.65em;fill:none}.tally.live em{font:900 1.25em Arial;white-space:pre}.tally.live{border-bottom:0;background:linear-gradient(100deg,#081622e8,#0a141fce);padding:.5em 1.2em}.tally.live span{white-space:pre;font-variant-numeric:tabular-nums}.tally.live.urgent{color:#ff8a65}.editing .shop{display:flex!important}
-@media(max-aspect-ratio:8/5){.sheet.supply{width:94vw;font-size:.88em}.goods{gap:.45em;padding:.5em}.goods .i{width:2.1em}.goods b{font-size:.9em}.supply .stock{gap:.38em}.tally.live{font-size:.78em;padding:.5em .7em}.supply header{gap:.65em}.outcome p{font-size:.91em}}
+.sheet.supply {
+  width: min(59em, 89vw);
+  padding: 1.2em 1.7em;
+}
+.supply header {
+  margin-bottom: 0.9em;
+}
+.supply header span {
+  color: #b4c7ca;
+}
+.cash {
+  font: bold 1.5em Arial;
+  color: var(--acid);
+  margin-left: auto;
+}
+#counter {
+  font: bold 1.13em Arial;
+  font-variant-numeric: tabular-nums;
+}
+.supply #counter {
+  padding: 0.35em 0.65em;
+  background: #ffffff14;
+  color: white;
+}
+.stock {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55em;
+}
+.goods {
+  padding: 0.53em 0.8em 0.53em 0.53em;
+  text-align: left;
+  background: linear-gradient(105deg, #2e4251, #1a2c39);
+  border: 1px solid #a7d6ea35;
+  gap: 0.7em;
+  min-height: 4.25em;
+  justify-content: flex-start;
+  font-weight: 600;
+}
+.goods .i {
+  height: 2.6em;
+  width: 2.6em;
+  color: #e0ebeb;
+  stroke-width: 1.4;
+}
+.goods span {
+  font-size: 0.98em;
+  white-space: nowrap;
+}
+.goods small {
+  display: block;
+  margin-top: 0.25em;
+  font-size: 0.74em;
+  color: #a4bac5;
+  font-weight: 500;
+}
+.goods b {
+  color: var(--acid);
+  margin-left: auto;
+  font:
+    bold 1em Arial,
+    sans-serif;
+}
+.goods:disabled:not(.owned) {
+  background: #020b1526;
+  border-color: #ffffff0e;
+  color: #9aacb6;
+}
+.goods:disabled:not(.owned) b {
+  color: #859aa7;
+}
+.goods:disabled:not(.owned) .i {
+  color: #798c99;
+}
+.goods.owned {
+  background: #c7f33f0f;
+  border-color: #cefa4f8a;
+}
+.sheet footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  margin-top: 1em;
+}
+.supply footer span {
+  color: var(--muted);
+  font-size: 0.88em;
+}
+.supply footer button {
+  min-height: 2.85em;
+}
+.report,
+.outcome {
+  width: min(40em, 82vw);
+  padding: 1.9em 2.3em;
+}
+.report .micro,
+.outcome .micro {
+  letter-spacing: 0.13em;
+}
+.report header,
+.outcome header {
+  margin: 0.65em 0;
+}
+.report header h2,
+.outcome header h2 {
+  color: var(--acid);
+  font-size: 2.4em;
+  letter-spacing: 0.025em;
+  font-weight: 900;
+}
+.defeat header h2 {
+  color: var(--hot);
+}
+.report header strong,
+.outcome header strong {
+  font: 900 2.5em Arial;
+}
+.outcome header strong {
+  margin-left: auto;
+}
+.report header strong span,
+.outcome header strong span {
+  color: #7d95a4;
+}
+.grade {
+  font:
+    italic 1000 4.6em/0.98 Arial,
+    sans-serif;
+  margin-left: auto;
+  color: var(--acid);
+  text-shadow: 4px 4px #9bd43a40;
+}
+.metrics,
+.timeline {
+  display: flex;
+  gap: 0.4em;
+}
+.timeline i {
+  height: 0.32em;
+  background: #fff2;
+  flex: 1;
+}
+.timeline i.victory {
+  background: var(--acid);
+}
+.timeline i.loss {
+  background: var(--hot);
+}
+.metrics {
+  margin: 1.35em 0;
+}
+.metrics div {
+  flex: 1;
+  background: #ffffff0b;
+  padding: 0.75em 1em;
+  border-left: 2px solid #9bb4c65e;
+}
+.metrics small {
+  color: var(--muted);
+}
+.metrics b {
+  display: block;
+  font: 800 1.78em/1.45 Arial;
+}
+.outcome p {
+  margin: 1.5em 0;
+}
+.outcome .primary {
+  margin-left: auto;
+}
+.shop {
+  left: 8%;
+  top: 54%;
+}
+.throw {
+  left: 79%;
+  top: 32%;
+}
+.cycle {
+  left: 71%;
+  top: 33%;
+  --diam: clamp(29px, 9vh, 60px);
+}
+.cycle small {
+  display: none;
+}
+.editing .throw,
+.editing .cycle {
+  display: flex !important;
+}
+.throw.pressed {
+  background: #253421;
+}
+.feedback {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.feedback.focus {
+  box-shadow: inset 0 0 12vh 3vh #1b0c0c8f;
+}
+.feedback.focus.low {
+  box-shadow: inset 0 0 11vh 3vh #b5171673;
+}
+.incoming {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top: 6px solid #ff4a22;
+  border-radius: 100%;
+  width: 37vh;
+  height: 37vh;
+  filter: drop-shadow(0 0 6px #fe391a);
+  transform: translate(-50%, -50%) rotate(var(--yaw));
+}
+.killFeed {
+  position: absolute;
+  top: 2.2%;
+  right: calc(var(--safe-r) + 13vw);
+  font-size: 0.84em;
+  display: flex;
+  gap: 0.3em;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.killFeed div {
+  background: #08131cc9;
+  color: #f7f8f1;
+  border-right: 2px solid var(--acid);
+  padding: 0.3em 0.75em;
+}
+.killFeed svg {
+  width: 2.3em;
+  color: #dfff6b;
+}
+.callout {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -50%) skewX(-8deg);
+  color: var(--acid);
+  font-size: 1.8em;
+  font-weight: 1000;
+  text-shadow: 0 1px 5px #000;
+  background: linear-gradient(90deg, transparent, #081623bc, transparent);
+  padding: 0.2em 2em;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.status.critical {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+#condition .i {
+  width: 1.65em;
+  height: 1.65em;
+  fill: none;
+}
+.tally.live em {
+  font: 900 1.25em Arial;
+  white-space: pre;
+}
+.tally.live {
+  border-bottom: 0;
+  background: linear-gradient(100deg, #081622e8, #0a141fce);
+  padding: 0.5em 1.2em;
+}
+.tally.live span {
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.tally.live.urgent {
+  color: #ff8a65;
+}
+.editing .shop {
+  display: flex !important;
+}
+@media (max-aspect-ratio: 8/5) {
+  .sheet.supply {
+    width: 94vw;
+    font-size: 0.88em;
+  }
+  .goods {
+    gap: 0.45em;
+    padding: 0.5em;
+  }
+  .goods .i {
+    width: 2.1em;
+  }
+  .goods b {
+    font-size: 0.9em;
+  }
+  .supply .stock {
+    gap: 0.38em;
+  }
+  .tally.live {
+    font-size: 0.78em;
+    padding: 0.5em 0.7em;
+  }
+  .supply header {
+    gap: 0.65em;
+  }
+  .outcome p {
+    font-size: 0.91em;
+  }
+}

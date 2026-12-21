@@ -1,2 +1,5 @@
-import {defineConfig} from 'vite'
-export default defineConfig({base:'./',build:{target:'es2020',chunkSizeWarningLimit:750,assetsInlineLimit:8192}})
+import { defineConfig } from 'vite'
+export default defineConfig({
+  base: './',
+  build: { target: 'es2020', chunkSizeWarningLimit: 750, assetsInlineLimit: 8192 },
+})

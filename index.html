@@ -1,26 +1,39 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#08131d">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./zero-192.png">
-  <link rel="apple-touch-icon" href="./zero-180.png">
-  <title>零点突击 · ZERO ASSAULT</title>
-</head>
-<body>
-  <canvas id="world"></canvas>
-  <div id="fx"><div id="scope"></div><div id="cross"><b></b><i></i></div><div id="marker"></div><div id="readout"></div></div>
-  <main id="hud" class="safe"></main>
-  <div id="stick" hidden><i></i></div>
-  <div id="overlay"></div>
-  <div id="toast" hidden></div>
-  <div id="portrait"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4"><rect x="10" y="23" width="60" height="34" rx="5"/><path d="M5 21Q34 -8 66 15H52M66 15V2M67 37V43M12 66Q43 86 72 62M12 66H26M12 66V78"/></svg><strong>请横握手机</strong><span>旋转至横屏，继续行动</span></div>
-  <div id="error" hidden></div>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#08131d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./zero-192.png" />
+    <link rel="apple-touch-icon" href="./zero-180.png" />
+    <title>零点突击 · ZERO ASSAULT</title>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="fx">
+      <div id="scope"></div>
+      <div id="cross"><b></b><i></i></div>
+      <div id="marker"></div>
+      <div id="readout"></div>
+    </div>
+    <main id="hud" class="safe"></main>
+    <div id="stick" hidden><i></i></div>
+    <div id="overlay"></div>
+    <div id="toast" hidden></div>
+    <div id="portrait">
+      <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4">
+        <rect x="10" y="23" width="60" height="34" rx="5" />
+        <path d="M5 21Q34 -8 66 15H52M66 15V2M67 37V43M12 66Q43 86 72 62M12 66H26M12 66V78" /></svg
+      ><strong>请横握手机</strong><span>旋转至横屏，继续行动</span>
+    </div>
+    <div id="error" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

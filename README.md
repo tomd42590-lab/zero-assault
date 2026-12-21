@@ -31,11 +31,22 @@ node tests/offline.mjs
 
 桌面辅助调试：WASD、Shift 静步、空格跳、C 蹲、R 换弹、Q 开镜、1–5 换枪、左键开火、Esc 暂停；桌面浏览器若拦截指针锁，按住拖动也可转向。
 
+多种投掷物时，点右侧双向箭头切换；按住投掷键拖动预瞄，松开扔出。单种最多携带一个，训练场无限。视野被烟雾挡住时不会辅助瞄准或自动开火。闪光弹对背身目标效果减弱。低血或最后一名敌人在场时会出现心跳和边缘聚焦。连杀采用大字加升阶提示音，无真人配音。
+
+画质的像素比上限为低 1、中 1.45、高 2，持续低帧时只压缩 WebGL 缓冲分辨率，不改变触点和界面；稳定后逐级回升。设置中的调试模式会显示帧率和 AI 视野，关闭后不显示未感知的敌人。耳机更适合判断左右方向。
+
+## 补充验证
+
+`node --import tsx tests/simulation.ts` 跑 600 游戏秒、54000 步压力仿真。`node --import tsx tests/squad-perf.ts` 单测三档五人 CPU 逻辑，不包含渲染。`node tests/duel.mjs`、`node tests/series.mjs`、`node tests/effects.mjs`、`node tests/audio.mjs` 分别验证五人对局、战报再开、投掷与反馈、离线声场。`node tests/endurance.mjs` 默认实际运行 600 秒，自动操作并复位战斗，统计 WebGL 资源、错误和帧率，不等同于真人连玩。上述浏览器测试在 ARM proot 下使用前述 Firefox 前缀，需先 `npx playwright install firefox`。
+
 ## 目录
 
 - `src/config/`：地图和各项数值。米、秒、弧度为主要单位，FOV 和后坐力表采用角度。
 - `src/core/`：固定步长游戏模拟、运动、射线、枪械与命中逻辑。
 - `src/world/`：港口、原创武器、视图和弹痕池。
+- `src/ai/`：视听感知、路径网、小队状态与决策。
+- `src/match/`：购买、整场计分、结算和评级。
+- `src/audio/`：合成音色和左右声道。
 - `src/input/`、`src/ui/`：多指控制、传感器、HUD 和偏好保存。
 - `tests/`：Node 逻辑测试和移动视口浏览器测试。
 
