@@ -58,10 +58,12 @@ export class Fighter extends Motion{
   }
 }
 export function rayBody(o:V,d:V,b:Fighter,limit:number){
-  const {x,y,z}=b.pos,s=b.height/BODY.height
+  const s=b.height/BODY.height,c=Math.cos(b.yaw),sn=Math.sin(b.yaw),x=o.x-b.pos.x,z=o.z-b.pos.z
+  // Inverse actor yaw: shoulder and limb hitboxes turn with the character, including flank shots.
+  const origin=new V(c*x+sn*z,o.y-b.pos.y,-sn*x+c*z),direction=new V(c*d.x+sn*d.z,d.y,-sn*d.x+c*d.z)
   let distance=limit,part:Part|undefined
   function check(zone:Part,dx:number,h:number,w:number,hh:number,depth:number){
-    const t=rayBox(o,d,x+dx,y+h*s,z,w,hh*s,depth)
+    const t=rayBox(origin,direction,dx,h*s,0,w,hh*s,depth)
     if(t<distance){distance=t;part=zone}
   }
   check('head',0,1.655,.346,.39,.36);check('torso',0,1.125,.49,.67,.39)

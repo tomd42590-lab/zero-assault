@@ -4,6 +4,7 @@ import {blocks, PORT} from '../config/port'
 import type {Game,Shot} from '../core/game'
 import {buildHarbor} from './harbor'
 import {ViewModel} from './viewModel'
+import {Operatives} from './operatives'
 
 const axisZ=new T.Vector3(0,0,1)
 const matrix=new T.Object3D(),temp=new T.Vector3()
@@ -47,7 +48,7 @@ class Marks{
       matrix.position.lerpVectors(origin,hit.point,.5);matrix.quaternion.setFromUnitVectors(axisZ,temp.subVectors(hit.point,origin).normalize());matrix.scale.set(.011,.011,len);matrix.updateMatrix()
       this.traces.setMatrixAt(this.trace,matrix.matrix);this.life[this.trace]=PERF.traceLife;this.traces.count=Math.max(this.traces.count,this.trace+1);this.trace=(this.trace+1)%PERF.traces;this.traces.instanceMatrix.needsUpdate=true
     }
-    if(hit.distance>=AIM.range||hit.id===0)return
+    if(hit.distance>=AIM.range||hit.id===0||hit.id>0&&!game.training)return
     const victim=game.targets.find(b=>b.id===hit.id)
     if(hit.id>0&&!victim)return
     const n=PERF.holes[game.settings.quality];this.index%=n
@@ -65,7 +66,7 @@ class Marks{
   }
 }
 export class View{
-  scene=new T.Scene();camera=new T.PerspectiveCamera(AIM.fov,1,PERF.near,PERF.far)
+  scene=new T.Scene();ops=new Operatives(this.scene);camera=new T.PerspectiveCamera(AIM.fov,1,PERF.near,PERF.far)
   renderer:T.WebGLRenderer;model=new ViewModel();marks:Marks;dummies:T.Group[]=[];width=0;height=0
   constructor(canvas:HTMLCanvasElement,public settings:Settings){
     this.renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'})
@@ -87,7 +88,8 @@ export class View{
   render(game:Game,dt:number,menu=false){
     const {camera:c,renderer:r}=this,p=game.player
     r.info.reset();r.clear()
-    this.dummies.forEach((m,i)=>{m.visible=!menu&&!!game.targets[i];if(m.visible)m.position.copy(game.targets[i].pos)})
+    this.dummies.forEach((m,i)=>{m.visible=game.training&&!menu&&!!game.targets[i];if(m.visible)m.position.copy(game.targets[i].pos)})
+    this.ops.update(!menu&&!game.training?game.targets:[],game.time)
     this.marks.update(dt,game);this.marks.holes.visible=!menu;this.marks.traces.visible=!menu
     const death=clamp(p.deadTime/.72),walk=p.speed/BODY.speed
     if(menu){c.position.set(5.6,4.25,18);c.lookAt(-3.8,3,-5);c.fov=54}

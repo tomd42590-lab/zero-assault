@@ -3,20 +3,22 @@ import {PORT} from '../config/port'
 import {type Game, type Shot} from '../core/game'
 import {icon} from './icons'
 import {apply} from '../input/pointer'
+import {Radar} from './radar'
 export const $=<T extends HTMLElement=HTMLElement>(sel:string)=>document.querySelector<T>(sel)!
 export function text(el:HTMLElement,v:string|number){if(el.textContent!==String(v))el.textContent=String(v)}
 const buttons=[['fireL','开火'],['fireR','开火'],['aim','开镜'],['reload','换弹'],['jump','跳跃'],['crouch','蹲下'],['pause','暂停'],['scores','战绩']]
 export class Hud{
   root=$('#hud');fx=$('#fx');cross=$('#cross');scope=$('#scope');readout=$('#readout');marker=$('#marker')
-  hp:HTMLElement;clip:HTMLElement;reserve:HTMLElement;name:HTMLElement;stats:HTMLElement;debug:HTMLElement;zone:HTMLElement;aim:HTMLElement;duck:HTMLElement;slots:HTMLElement[]
+  radar:Radar;tag:HTMLElement;hp:HTMLElement;clip:HTMLElement;reserve:HTMLElement;name:HTMLElement;stats:HTMLElement;debug:HTMLElement;zone:HTMLElement;aim:HTMLElement;duck:HTMLElement;slots:HTMLElement[]
   lastHit=-99;toastTimer=0;key='';lastSpread=-1
   constructor(public s:Settings){
-    this.root.innerHTML=`<div class="zone">${icon('pin')}<span id="zone"></span></div>
+    this.root.innerHTML=`<canvas id="radar"></canvas><div class="zone">${icon('pin')}<span id="zone"></span></div>
       <div class="tally"><em>训练场</em><span id="stats"></span></div><small id="fps"></small>
       <div class="status">${icon('plus')}<b id="hp">100</b><span class="divider"></span><span id="condition">HP</span></div>
       <div class="ammo"><b id="clip"></b><span id="reserve"></span><small id="gunname"></small></div>
       <div class="belt">${GUNS.map((g,i)=>`<button data-act="${g}" class="slot"><small>0${i+1}</small>${icon(g)}<span>${specs[g].label}</span></button>`).join('')}</div>
       ${buttons.map(([act,label])=>`<button data-act="${act}" aria-label="${label}" class="act ${act}">${icon(act.startsWith('fire')?'fire':act)}<small>${label}</small></button>`).join('')}`
+    this.tag=$('.tally em');this.radar=new Radar($<HTMLCanvasElement>('#radar'))
     this.slots=[...this.root.querySelectorAll<HTMLElement>('.slot')];this.hp=$('#hp');this.clip=$('#clip');this.reserve=$('#reserve');this.name=$('#gunname');this.stats=$('#stats');this.debug=$('#fps');this.zone=$('#zone');this.duck=$('.crouch');this.aim=$('.aim');this.layout()
   }
   layout(){this.root.querySelectorAll<HTMLElement>('.act').forEach(el=>apply(el,this.s))}
@@ -25,7 +27,7 @@ export class Hud{
   shot(game:Game,s:Shot){
     if(s.hit.id<0||s.who!==game.player)return
     this.lastHit=game.time;this.marker.classList.toggle('head',s.hit.part==='head')
-    text(this.readout,`${s.hit.part==='head'?'爆头 · ':''}${s.amount}  /  ${s.hit.distance.toFixed(1)} m`)
+    text(this.readout,`${s.killed?'击杀 · ':''}${s.hit.part==='head'?'爆头 · ':''}${s.amount}  /  ${s.hit.distance.toFixed(1)} m`)
   }
   draw(game:Game,fps:number){
     const p=game.player,stat=game.stats,scoped=p.gun==='sniper'&&p.ads>.8
@@ -33,8 +35,9 @@ export class Hud{
     const gap=Math.min(48,Math.round(4+Math.tan(p.spread)*innerHeight/(2*Math.tan(p.fov*RAD/2))))
     if(gap!==this.lastSpread){this.cross.style.setProperty('--gap',gap+'px');this.lastSpread=gap}
     this.aim.classList.toggle('on',!!p.scope);this.duck.classList.toggle('on',p.duck)
-    text(this.hp,Math.ceil(p.hp));text(this.clip,p.gun==='knife'?'—':p.mag.clip);text(this.reserve,p.gun==='knife'?'':'/ ∞');text(this.name,p.spec.name)
-    text(this.stats,`${stat.hits} 命中  ·  ${Math.round(100*stat.hits/(stat.shots||1))}%`)
+    text(this.hp,Math.ceil(p.hp));text(this.clip,p.gun==='knife'?'—':p.mag.clip);text(this.reserve,p.gun==='knife'?'':game.training?'/ ∞':'/ '+p.mag.reserve);text(this.name,p.spec.name)
+    this.radar.draw(game);text(this.tag,game.training?'训练场':'实战')
+    text(this.stats,game.training?`${stat.hits} 命中  ·  ${Math.round(100*stat.hits/(stat.shots||1))}%`:`剩余 ${game.targets.filter(b=>b.alive).length}  ·  击杀 ${stat.kills}`)
     text(this.zone,PORT.zones[p.pos.x< -PORT.split?0:p.pos.x>PORT.split?2:1])
     this.debug.hidden=!this.s.debug;if(this.s.debug)text(this.debug,`${fps} FPS`)
     const key=p.gun+p.owned.join();if(this.key!==key){this.key=key;this.slots.forEach((el,i)=>{el.classList.toggle('selected',p.gun===GUNS[i]);el.hidden=!p.owned.includes(GUNS[i])})}
