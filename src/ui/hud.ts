@@ -1,5 +1,5 @@
 import { GUNS, PERF, RAD, specs, type Settings } from '../config/tuning'
-import { PORT } from '../config/port'
+import { arena } from '../config/arenas'
 import { GEAR, FEEDBACK } from '../config/utility'
 import { type Game, type Shot } from '../core/game'
 import { icon } from './icons'
@@ -146,7 +146,7 @@ export class Hud {
       this.kit = kit
       this.condition.innerHTML = (p.armor ? icon('armor') : '') + (p.helmet ? icon('helmet') : '') || 'HP'
     }
-    text(this.zone, PORT.zones[p.pos.x < -PORT.split ? 0 : p.pos.x > PORT.split ? 2 : 1])
+    text(this.zone, arena.zones[p.pos.x < -arena.split ? 0 : p.pos.x > arena.split ? 2 : 1])
     this.debug.hidden = !this.s.debug
     if (this.s.debug) text(this.debug, `${fps} FPS`)
     const key = p.gun + p.owned.join()

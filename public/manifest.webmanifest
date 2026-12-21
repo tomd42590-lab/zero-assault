@@ -1,6 +1,6 @@
 {
   "name":"零点突击 · ZERO ASSAULT", "short_name":"零点突击", "lang":"zh-CN",
-  "description":"废弃港口，独立单人战术射击游戏。",
+  "description":"废弃港口与赤峡电站，双地图单人战术射击游戏。",
   "start_url":"./", "scope":"./", "display":"fullscreen", "orientation":"landscape",
   "background_color":"#0a1823", "theme_color":"#0a1823",
   "icons":[{"src":"zero-192.png","type":"image/png","sizes":"192x192"},{"src":"zero-512.png","type":"image/png","sizes":"512x512"}]

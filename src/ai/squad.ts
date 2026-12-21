@@ -2,8 +2,8 @@ import { Vector3 as V } from 'three'
 import { Fighter } from '../core/combat'
 import { angle, bearing, dir, hasSight } from '../core/space'
 import { BODY, RAD, clamp } from '../config/tuning'
-import { BRAINS, circuits, SENSE as S, type Difficulty } from '../config/bots'
-import { PORT } from '../config/port'
+import { BRAINS, SENSE as S, type Difficulty } from '../config/bots'
+import { arena, circuits } from '../config/arenas'
 import { cover, route } from './nav'
 
 export type State = '巡逻' | '搜索' | '交战' | '掩护' | '换弹' | '撤退'
@@ -33,8 +33,7 @@ export interface SquadActions {
   utility?: (b: Fighter, point: V, difficulty: Difficulty) => void
   blinded?: (b: Fighter) => boolean
 }
-const point = (p: number[]) => new V(p[0], 0, p[1])
-const home = new V(PORT.player[0], 0, PORT.player[1])
+const point = (p: readonly number[]) => new V(p[0], p[2] ?? 0, p[1])
 // Only this sensor boundary receives a rival actor. Each decision below consumes snapshots,
 // audio events and reports, never a live reference to an occluded player.
 export class Squad {
@@ -228,7 +227,7 @@ export class Brain {
     if (!this.follow(dt, now)) {
       if (this.circuitIndex === loop.length - 1 || (this.circuitIndex === 0 && this.direction < 0)) {
         this.direction *= -1
-        this.face(bearing(b.pos, home), 0, dt)
+        this.face(bearing(b.pos, point(arena.player)), 0, dt)
       }
       this.circuitIndex = clamp(this.circuitIndex + this.direction, 0, loop.length - 1)
       this.destination = null

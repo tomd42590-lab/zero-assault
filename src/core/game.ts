@@ -1,5 +1,5 @@
 import { Vector3 as V } from 'three'
-import { PORT } from '../config/port'
+import { arena } from '../config/arenas'
 import { AIM, BODY, INPUT, MOTION, GUNS, clamp, type Gun, type Settings } from '../config/tuning'
 import { Fighter, cast, damage, scatter, type Hit } from './combat'
 import { hasSight, clearAt } from './space'
@@ -54,10 +54,10 @@ export class Game {
     this.nextSound = []
     const p = this.player
     this.resetLook()
-    p.spawn(...PORT.player, 0)
+    p.spawn(...arena.player, 0)
     p.arm(['pistol', 'knife'])
     this.stats = score()
-    this.targets = PORT.bots.slice(0, this.count).map(([x, z], i) => {
+    this.targets = arena.bots.slice(0, this.count).map(([x, z], i) => {
       const b = new Fighter(i + 1, callsigns[i])
       b.spawn(x, z, Math.PI)
       b.arm([profiles(round, difficulty, i)])
@@ -132,12 +132,12 @@ export class Game {
     this.crouch = false
     const p = this.player
     this.resetLook()
-    p.spawn(...PORT.player, 0)
+    p.spawn(...arena.player, 0)
     p.arm([...GUNS])
     p.gun = 'rifle'
-    this.targets = PORT.targets.map(([x, z], i) => {
+    this.targets = arena.targets.map(([x, z], i) => {
       const b = new Fighter(i + 1, `靶 ${i + 1}`)
-      b.spawn(x, z, Math.PI, i === 7 ? 2.8 : 0)
+      b.spawn(x, z, Math.PI, arena.targets[i][4] ?? 0)
       return b
     })
     this.roster = [p, ...this.targets]
@@ -274,7 +274,7 @@ export class Game {
     }
     if (this.training)
       this.targets.forEach((b, i) => {
-        const [x, , amp, freq] = PORT.targets[i]
+        const [x, , amp, freq] = arena.targets[i]
         b.pos.x = x + amp * Math.sin(this.time * freq)
       })
     const p = this.player,

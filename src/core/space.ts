@@ -1,5 +1,6 @@
 import { Vector3 as V } from 'three'
-import { blocks, PORT, type Block } from '../config/port'
+import { blocks, arena } from '../config/arenas'
+import type { Block } from '../config/port'
 import { BODY, MOTION, clamp } from '../config/tuning'
 
 export const up = new V(0, 1, 0)
@@ -91,8 +92,8 @@ export class Motion {
         }
       }
     }
-    p.x = clamp(p.x, -PORT.width / 2 + r, PORT.width / 2 - r)
-    p.z = clamp(p.z, -PORT.depth / 2 + r, PORT.depth / 2 - r)
+    p.x = clamp(p.x, -arena.width / 2 + r, arena.width / 2 - r)
+    p.z = clamp(p.z, -arena.depth / 2 + r, arena.depth / 2 - r)
     let floor = 0,
       ceil = Infinity
     for (const b of blocks) {

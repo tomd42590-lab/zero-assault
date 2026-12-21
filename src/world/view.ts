@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { AIM, MOTION, PERF, clamp, type Settings } from '../config/tuning'
-import { blocks, PORT } from '../config/port'
+import { arena, arenas, type Arena } from '../config/arenas'
+import { buildCanyon } from './canyon'
 import type { Game, Shot } from '../core/game'
 import { buildHarbor } from './harbor'
 import { ViewModel } from './viewModel'
@@ -158,6 +159,23 @@ export class View {
   dummies: T.Group[] = []
   width = 0
   height = 0
+  private worlds = new Map<Arena, T.Scene>()
+  private activeWorld?: T.Scene
+  private environment() {
+    let level = this.worlds.get(arena)
+    if (level && this.activeWorld === level) return
+    if (!level) {
+      level = new T.Scene()
+      if (arena.id === 'port') buildHarbor(level, arena.blocks)
+      else buildCanyon(level, arena)
+      this.worlds.set(arena, level)
+    }
+    if (this.activeWorld) this.scene.remove(this.activeWorld)
+    this.scene.add(level)
+    this.scene.background = level.background
+    this.scene.fog = level.fog
+    this.activeWorld = level
+  }
   constructor(
     canvas: HTMLCanvasElement,
     public settings: Settings,
@@ -170,10 +188,10 @@ export class View {
     })
     this.renderer.autoClear = false
     this.renderer.info.autoReset = false
-    buildHarbor(this.scene, blocks)
+    this.environment()
     this.marks = new Marks(this.scene)
     const t = target()
-    this.dummies = PORT.targets.map(() => {
+    this.dummies = Array.from({ length: Math.max(...Object.values(arenas).map((a) => a.targets.length)) }, () => {
       const m = t.clone()
       this.scene.add(m)
       return m
@@ -235,6 +253,7 @@ export class View {
   render(game: Game, dt: number, menu = false, alpha = 1) {
     const { camera: c, renderer: r } = this,
       p = game.player
+    this.environment()
     r.info.reset()
     r.clear()
     this.dummies.forEach((m, i) => {
@@ -254,8 +273,8 @@ export class View {
     const death = clamp(p.deadTime / 0.72),
       walk = p.gait * this.settings.bob * (1 - (1 - MOTION.adsBob) * p.ads)
     if (menu) {
-      c.position.set(5.6, 4.25, 18)
-      c.lookAt(-3.8, 3, -5)
+      c.position.set(...arena.menuEye)
+      c.lookAt(...arena.menuLook)
       c.fov = 54
     } else {
       p.origin(c.position)

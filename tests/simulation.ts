@@ -3,6 +3,8 @@ import { PERF, defaults, GUNS } from '../src/config/tuning'
 import { TYPES } from '../src/config/utility'
 import { clearAt } from '../src/core/space'
 import { strict as assert } from 'node:assert'
+import { selectArena } from '../src/config/arenas'
+selectArena(process.argv.includes('--canyon') ? 'canyon' : 'port')
 let seed = 9472
 Math.random = () => {
   seed = (seed * 16807) % 2147483647

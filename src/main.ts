@@ -13,10 +13,19 @@ import { View } from './world/view'
 import { $, Hud } from './ui/hud'
 import { brand, icon } from './ui/icons'
 import { Preferences, readSettings } from './ui/settings'
+import { arena, arenas, selectArena, type ArenaId } from './config/arenas'
+import './ui/arenas.css'
 
 function boot() {
   // Leave the public hosting badge its own space. Other deployments keep the original layout.
   if (location.hostname.endsWith('.deed.page')) document.documentElement.classList.add('hosted')
+  const mapKey = 'zero-assault-map'
+  const requested = new URLSearchParams(location.search).get('map')
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem(mapKey)
+  } catch {}
+  selectArena((requested ?? saved) === 'canyon' ? 'canyon' : 'port')
   const settings = readSettings(),
     game = new Game(settings),
     hud = new Hud(settings),
@@ -63,6 +72,38 @@ function boot() {
     controls.reset()
     if (document.pointerLockElement) document.exitPointerLock()
   }
+  function mapButtons() {
+    return `<div class="mapSwitch" aria-label="选择地图">${Object.values(arenas)
+      .map(
+        (a, i) =>
+          `<button class="${arena === a ? 'selected' : ''}" aria-pressed="${arena === a}" data-map="${a.id}"><i>0${i + 1}</i>${a.name}${a.id === 'canyon' ? '<small>NEW</small>' : ''}</button>`,
+      )
+      .join('')}</div>`
+  }
+  function wireMaps(refresh: () => void) {
+    overlay.querySelectorAll<HTMLElement>('[data-map]').forEach(
+      (el) =>
+        (el.onclick = () => {
+          const id = el.dataset.map as ArenaId
+          if (id === arena.id) return
+          selectArena(id)
+          game.train()
+          resetField()
+          try {
+            localStorage.setItem(mapKey, id)
+          } catch {}
+          try {
+            const url = new URL(location.href)
+            if (url.searchParams.has('map')) {
+              url.searchParams.set('map', id)
+              history.replaceState(null, '', url)
+            }
+          } catch {}
+          refresh()
+          if (refresh !== home) paint()
+        }),
+    )
+  }
   function home() {
     freeze()
     audio.pause()
@@ -73,7 +114,8 @@ function boot() {
     overlay.hidden = false
     overlay.className = 'home'
     $('#toast').hidden = true
-    overlay.innerHTML = `<div class="safe homeIn"><div class="mast">${brand} ZERO ASSAULT</div><div class="hero"><h1>零点突击</h1><span class="micro">HARBOR OPERATIONS &nbsp; / &nbsp; 06</span></div><div class="actions"><button id="match" class="primary">${icon('play')} 开始对战 ${icon('arrow')}</button><button id="train" class="secondary">${icon('aim')} 训练场</button><button id="prefs" class="secondary">${icon('settings')} 设置</button></div><div class="location">${icon('pin')}废弃港口 <small>PORT 06 &nbsp; / &nbsp; 18:42</small></div></div>`
+    overlay.innerHTML = `<div class="safe homeIn"><div class="mast">${brand} ZERO ASSAULT</div><div class="hero"><h1>零点突击</h1><span class="micro">${arena.tag} &nbsp; / &nbsp; ${arena.code}</span></div>${mapButtons()}<div class="actions"><button id="match" class="primary">${icon('play')} 开始对战 ${icon('arrow')}</button><button id="train" class="secondary">${icon('aim')} 训练场</button><button id="prefs" class="secondary">${icon('settings')} 设置</button></div><div class="location">${icon('pin')}${arena.name} <small>${arena.code} &nbsp; / &nbsp; ${arena.time}</small></div></div>`
+    wireMaps(home)
     $('#train').onclick = () => {
       audio.unlock()
       game.train()
@@ -89,9 +131,10 @@ function boot() {
     overlay.className = 'shade'
     overlay.hidden = false
     overlay.innerHTML = `<section class="sheet setup"><header><button class="minimal" id="back">${icon('back')}</button><h2>对局设置</h2><small>先赢 ${RULES.goal} 回合 / ${clock(duration(count))}</small></header>
-    <label>对手难度</label><div class="options">${DIFFICULTIES.map((d) => `<button data-level="${d}" class="${level === d ? 'selected' : ''}">${BRAINS[d].name}</button>`).join('')}</div>
+    ${mapButtons()}<label>对手难度</label><div class="options">${DIFFICULTIES.map((d) => `<button data-level="${d}" class="${level === d ? 'selected' : ''}">${BRAINS[d].name}</button>`).join('')}</div>
     <label>对手人数</label><div class="options">${[1, 2, 3, 4, 5].map((n) => `<button data-count="${n}" class="${count === n ? 'selected' : ''}">${n}</button>`).join('')}</div>
     <p>${level === 'easy' ? '较慢反应，单人轮流开火' : level === 'medium' ? '听声搜索，利用掩体，双人交叉火力' : '共享敌情，侧翼包抄，最多三人同时开火'}</p><button class="primary" id="deploy">开始游戏 ${icon('arrow')}</button></section>`
+    wireMaps(setup)
     $('#back').onclick = home
     $('#deploy').onclick = startMatch
     overlay.querySelectorAll<HTMLElement>('[data-level]').forEach(
@@ -174,7 +217,7 @@ function boot() {
     overlay.hidden = false
     overlay.className = 'shade'
     const s = game.stats
-    overlay.innerHTML = `<section class="sheet"><header><h2>${scoreboard ? '即时战绩' : '行动暂停'}</h2><small>废弃港口 / ${game.training ? '训练场' : BRAINS[level].name + ' · 1 对 ' + count}</small></header>
+    overlay.innerHTML = `<section class="sheet"><header><h2>${scoreboard ? '即时战绩' : '行动暂停'}</h2><small>${arena.name} / ${game.training ? '训练场' : BRAINS[level].name + ' · 1 对 ' + count}</small></header>
     ${game.training ? '' : `<div class="staff">第 ${match.round} 回合　${match.wins} : ${match.losses}　·　余额 $${match.money}　·　累计击杀 ${match.total.kills + (match.phase === 'settle' ? 0 : s.kills)}</div>`}
     <p>本轮击杀 ${s.kills}　射击 ${s.shots}　命中 ${s.hits}　爆头 ${s.heads}　伤害 ${s.damage}</p><div class="actions"><button class="primary" id="resume">${icon('play')} 继续行动</button><button class="sub" id="prefs">${icon('settings')} 设置</button><button class="sub" id="home">主菜单</button></div></section>`
     $('#resume').onclick = () => {

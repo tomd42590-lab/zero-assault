@@ -1,0 +1,89 @@
+.mapSwitch {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  white-space: nowrap;
+}
+.mapSwitch button {
+  padding: 0.63em 1em;
+  font-size: 0.94em;
+  background: #10202cdc;
+  border: 1px solid #ffffff47;
+  gap: 0.6em;
+}
+.mapSwitch i {
+  font-style: normal;
+  color: #b4c4cc;
+  font: 700 0.86em Arial;
+}
+.mapSwitch .selected {
+  border-color: var(--acid);
+  color: var(--acid);
+  background: #172421d9;
+}
+.mapSwitch .selected i {
+  color: var(--acid);
+}
+.mapSwitch button:not(.selected):active {
+  background: #203544;
+}
+.mapSwitch button small {
+  font: 900 0.69em Arial;
+  letter-spacing: 0.06em;
+  background: #ff7336;
+  color: #1a1514;
+  padding: 0.18em 0.4em;
+}
+.homeIn .mapSwitch {
+  margin-bottom: -1.3vh;
+}
+.setup .mapSwitch button {
+  flex: 1;
+  padding: 0.65em 0.4em;
+}
+.setup .mapSwitch {
+  margin-bottom: 0.78em;
+}
+.sheet.setup {
+  padding: 1.15em 1.6em;
+}
+.sheet.setup header {
+  margin-bottom: 0.75em;
+}
+.sheet.setup .options {
+  margin: 0.35em 0 0.7em;
+}
+.sheet.setup p {
+  margin: 0 0 0.8em;
+}
+.sheet.setup .primary {
+  min-height: 2.9em;
+}
+.homeIn .location {
+  padding: 0.5em 0.75em;
+  background: linear-gradient(100deg, #061322bd, #0613224d);
+}
+@media (max-height: 350px) {
+  .sheet.setup {
+    font-size: 0.95em;
+  }
+  .homeIn {
+    gap: 3.3vh;
+  }
+  .mapSwitch button {
+    font-size: 0.91em;
+  }
+}
+@media (max-aspect-ratio: 8/5) {
+  .homeIn .location {
+    top: 3%;
+    bottom: auto;
+    font-size: 0.81em;
+  }
+  .homeIn .actions .primary {
+    min-width: unset;
+  }
+  .homeIn .actions button {
+    padding: 0 1em;
+  }
+}

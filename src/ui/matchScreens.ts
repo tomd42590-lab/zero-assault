@@ -1,4 +1,5 @@
 import { BRAINS } from '../config/bots'
+import { arena } from '../config/arenas'
 import { STOCK, RULES, type Item } from '../config/rules'
 import { clock, type Match } from '../match/match'
 import { $, text } from './hud'
@@ -27,7 +28,7 @@ export class MatchScreens {
   shop() {
     const m = this.m
     this.show(
-      `<section class="sheet supply"><header><button class="minimal" id="pauseBuy">${icon('pause')}</button><h2>装备补给</h2><span>第 ${m.round} 回合</span><b class="cash">$${m.money}</b><span id="counter">${clock(m.remaining)}</span></header>
+      `<section class="sheet supply"><header><button class="minimal" id="pauseBuy">${icon('pause')}</button><h2>装备补给</h2><span>${arena.name} · 第 ${m.round} 回合</span><b class="cash">$${m.money}</b><span id="counter">${clock(m.remaining)}</span></header>
       <div class="stock">${(Object.keys(STOCK) as Item[])
         .map((k) => {
           const item = STOCK[k],
@@ -70,7 +71,7 @@ export class MatchScreens {
       { grade, accuracy, heads } = m.report,
       win = m.wins > m.losses
     this.show(
-      `<section class="sheet report ${win ? '' : 'defeat'}"><div class="micro">AFTER ACTION &nbsp; / &nbsp; 废弃港口 · ${BRAINS[m.game.difficulty].name} · 1 对 ${m.game.count}</div><header><h2>${win ? '行动胜利' : '行动失利'}</h2><strong>${m.wins} <span>:</span> ${m.losses}</strong><b class="grade">${grade}</b></header>
+      `<section class="sheet report ${win ? '' : 'defeat'}"><div class="micro">AFTER ACTION &nbsp; / &nbsp; ${arena.name} · ${BRAINS[m.game.difficulty].name} · 1 对 ${m.game.count}</div><header><h2>${win ? '行动胜利' : '行动失利'}</h2><strong>${m.wins} <span>:</span> ${m.losses}</strong><b class="grade">${grade}</b></header>
     <div class="timeline">${this.pips()}</div><div class="metrics">${[
       ['击杀', m.total.kills],
       ['有效伤害', m.total.damage],

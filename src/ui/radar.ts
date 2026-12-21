@@ -1,4 +1,4 @@
-import { blocks, PORT } from '../config/port'
+import { blocks, arena } from '../config/arenas'
 import { Vector3 as V } from 'three'
 import { dir, wallRay } from '../core/space'
 import { RAD } from '../config/tuning'
@@ -11,10 +11,18 @@ export class Radar {
   map = document.createElement('canvas')
   ctx
   next = -1
+  private loaded = arena
   constructor(public canvas: HTMLCanvasElement) {
     this.canvas.width = this.canvas.height = this.map.width = this.map.height = size
-    const m = this.map.getContext('2d')!
     this.ctx = this.canvas.getContext('2d')!
+    this.rebuild()
+  }
+  private rebuild() {
+    this.next = -1
+    this.loaded = arena
+    const m = this.map.getContext('2d')!
+    m.resetTransform()
+    m.clearRect(0, 0, size, size)
     m.translate(size / 2, size / 2)
     m.scale(unit, unit)
     m.fillStyle = '#08141dd9'
@@ -26,11 +34,12 @@ export class Radar {
     }
     m.strokeStyle = '#c9dfe6aa'
     m.lineWidth = 0.4
-    m.strokeRect(-PORT.width / 2, -PORT.depth / 2, PORT.width, PORT.depth)
+    m.strokeRect(-arena.width / 2, -arena.depth / 2, arena.width, arena.depth)
   }
   draw(g: Game) {
     this.canvas.hidden = g.training
     if (g.training) return
+    if (this.loaded !== arena) this.rebuild()
     if (this.next > g.time && this.next - g.time < 0.2) return
     this.next = g.time + 0.08
     const c = this.ctx,
