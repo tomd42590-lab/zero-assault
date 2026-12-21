@@ -10,6 +10,8 @@ try{
   p.setDefaultTimeout(45000);await p.goto(server.resolvedUrls.local[0]);const tap=s=>p.locator(s).first().tap();const snap=name=>p.screenshot({path:`artifacts/${name}.jpg`,quality:91})
   await tap('#match');await tap('[data-level="hard"]');await tap('[data-count="5"]');await snap('setup');await tap('#deploy')
   await p.waitForFunction(()=>window.qa?.game.squad);assert.deepEqual(await p.evaluate(()=>[qa.game.difficulty,qa.game.targets.length]),['hard',5])
+  await snap('shop');await tap('[data-item=armor]');await tap('#ready');await tap('.shop');await tap('#ready')
+  await p.evaluate(()=>{if(qa.match.phase==='buy')qa.match.step(15,qa.controls.state)})
   // Test fixture: line up all models in clear view without changing their gear or sensing.
   const result=await p.evaluate(()=>{
     const {game,view}=qa;game.targets.forEach((b,i)=>{b.spawn((i-2)*1.6,18-Math.abs(2-i),Math.PI)})

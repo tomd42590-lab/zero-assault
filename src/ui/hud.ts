@@ -4,9 +4,10 @@ import {type Game, type Shot} from '../core/game'
 import {icon} from './icons'
 import {apply} from '../input/pointer'
 import {Radar} from './radar'
+import {clock,type Match} from '../match/match'
 export const $=<T extends HTMLElement=HTMLElement>(sel:string)=>document.querySelector<T>(sel)!
 export function text(el:HTMLElement,v:string|number){if(el.textContent!==String(v))el.textContent=String(v)}
-const buttons=[['fireL','开火'],['fireR','开火'],['aim','开镜'],['reload','换弹'],['jump','跳跃'],['crouch','蹲下'],['pause','暂停'],['scores','战绩']]
+const buttons=[['fireL','开火'],['fireR','开火'],['aim','开镜'],['reload','换弹'],['jump','跳跃'],['crouch','蹲下'],['pause','暂停'],['scores','战绩'],['shop','购买']]
 export class Hud{
   root=$('#hud');fx=$('#fx');cross=$('#cross');scope=$('#scope');readout=$('#readout');marker=$('#marker')
   radar:Radar;tag:HTMLElement;hp:HTMLElement;clip:HTMLElement;reserve:HTMLElement;name:HTMLElement;stats:HTMLElement;debug:HTMLElement;zone:HTMLElement;aim:HTMLElement;duck:HTMLElement;slots:HTMLElement[]
@@ -29,15 +30,21 @@ export class Hud{
     this.lastHit=game.time;this.marker.classList.toggle('head',s.hit.part==='head')
     text(this.readout,`${s.killed?'击杀 · ':''}${s.hit.part==='head'?'爆头 · ':''}${s.amount}  /  ${s.hit.distance.toFixed(1)} m`)
   }
-  draw(game:Game,fps:number){
+  kit='';buy!:HTMLElement;condition!:HTMLElement
+  draw(game:Game,fps:number,match?:Match){
     const p=game.player,stat=game.stats,scoped=p.gun==='sniper'&&p.ads>.8
     this.scope.hidden=!scoped;this.cross.hidden=scoped||p.gun==='knife'
     const gap=Math.min(48,Math.round(4+Math.tan(p.spread)*innerHeight/(2*Math.tan(p.fov*RAD/2))))
     if(gap!==this.lastSpread){this.cross.style.setProperty('--gap',gap+'px');this.lastSpread=gap}
     this.aim.classList.toggle('on',!!p.scope);this.duck.classList.toggle('on',p.duck)
     text(this.hp,Math.ceil(p.hp));text(this.clip,p.gun==='knife'?'—':p.mag.clip);text(this.reserve,p.gun==='knife'?'':game.training?'/ ∞':'/ '+p.mag.reserve);text(this.name,p.spec.name)
-    this.radar.draw(game);text(this.tag,game.training?'训练场':'实战')
-    text(this.stats,game.training?`${stat.hits} 命中  ·  ${Math.round(100*stat.hits/(stat.shots||1))}%`:`剩余 ${game.targets.filter(b=>b.alive).length}  ·  击杀 ${stat.kills}`)
+    this.radar.draw(game);this.buy??=$('.shop');this.condition??=$('#condition')
+    this.buy.hidden=game.training||match?.phase!=='buy';this.tag.parentElement!.classList.toggle('live',!game.training)
+    this.tag.parentElement!.classList.toggle('urgent',!game.training&&!!match&&match.remaining<10)
+    this.hp.parentElement!.classList.toggle('critical',p.hp<30)
+    if(game.training||!match){text(this.tag,'训练场');text(this.stats,`${stat.hits} 命中  ·  ${Math.round(100*stat.hits/(stat.shots||1))}%`)}
+    else {text(this.tag,`${match.wins} : ${match.losses}`);text(this.stats,`${clock(match.remaining)}   ${match.phase==='buy'?'购买':'敌 '+game.targets.filter(b=>b.alive).length}   $${match.money}`)}
+    const kit=String(p.armor)+p.helmet;if(this.kit!==kit){this.kit=kit;this.condition.innerHTML=(p.armor?icon('armor'):'')+(p.helmet?icon('helmet'):'')||'HP'}
     text(this.zone,PORT.zones[p.pos.x< -PORT.split?0:p.pos.x>PORT.split?2:1])
     this.debug.hidden=!this.s.debug;if(this.s.debug)text(this.debug,`${fps} FPS`)
     const key=p.gun+p.owned.join();if(this.key!==key){this.key=key;this.slots.forEach((el,i)=>{el.classList.toggle('selected',p.gun===GUNS[i]);el.hidden=!p.owned.includes(GUNS[i])})}
