@@ -1,0 +1,147 @@
+.feelLinks,
+.feelActions,
+.liveFeel > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.feelLinks button {
+  font-size: 0.9em;
+  flex: 1;
+  padding: 0 0.4em;
+}
+.feelLinks #feel {
+  color: var(--acid);
+}
+.feelSheet {
+  width: min(86vw, 48em);
+  padding: 1.3em 2em;
+}
+.feelSheet header {
+  margin-bottom: 0.8em;
+}
+.feelSheet .feelModes button {
+  height: 2.35em;
+}
+.feelGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.22em 2em;
+  margin-top: 1em;
+}
+.feelGrid output {
+  float: right;
+  color: var(--acid);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.feelGrid input {
+  display: block;
+  margin: 0.15em 0 0.45em;
+}
+.feelActions {
+  border-top: 1px solid var(--line);
+  padding-top: 0.6em;
+}
+.feelActions small {
+  color: var(--muted);
+  margin-right: auto;
+  font-size: 0.76em;
+}
+.feelActions button {
+  padding: 0.6em 0.8em;
+  background: #ffffff0e;
+  font-size: 0.86em;
+}
+.calibration {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: calc(var(--safe-l) + 10em);
+  z-index: 3;
+  touch-action: none;
+}
+.calibration button {
+  min-height: 2.45em;
+  padding: 0 0.72em;
+  background: #0c1b26ca;
+  color: #d8ede9;
+  white-space: nowrap;
+}
+#calOpen {
+  border: 1px solid #ffffff30;
+  font-size: 0.88em;
+}
+#calOpen .i {
+  color: var(--acid);
+}
+.calibration.expanded {
+  left: var(--safe-l);
+  background: linear-gradient(122deg, #0d1e2cf7, #142d3ee8);
+  padding: 0.38em 0.68em 0.55em;
+  border-left: 3px solid var(--acid);
+  box-shadow: 0 3px 12px #0003;
+}
+.liveFeel > div {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.liveFeel {
+  width: min(31vw, 20em);
+}
+.liveFeel button {
+  min-height: 1.55em;
+  min-width: 1.65em;
+  padding: 0 0.35em;
+  font-size: 1.35em;
+  background: #ffffff12;
+}
+.liveFeel #calClose {
+  color: var(--acid);
+  font-size: 0.85em;
+  min-height: 2.65em;
+}
+.liveFeel output {
+  color: var(--acid);
+  font-size: 0.9em;
+}
+.liveFeel b {
+  font-size: 0.88em;
+}
+.liveFeel input {
+  display: block;
+  margin: 0.1em 0;
+  height: 1.75em;
+}
+.liveFeel .readings {
+  font-size: 0.76em;
+  color: #d2e2eb;
+  white-space: nowrap;
+  justify-content: center;
+}
+@media (max-aspect-ratio: 8/5) {
+  .calibration {
+    left: var(--safe-l);
+    top: 12%;
+  }
+  .calibration.expanded {
+    top: var(--safe-b);
+    font-size: 0.85em;
+  }
+  .liveFeel {
+    width: 33vw;
+  }
+  .feelGrid {
+    gap: 0.1em 1.2em;
+  }
+  .feelSheet {
+    padding: 1.15em;
+  }
+  .feelActions small {
+    max-width: 48%;
+  }
+}
+@media (orientation: portrait) {
+  .calibration {
+    display: none;
+  }
+}

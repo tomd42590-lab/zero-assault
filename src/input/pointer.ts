@@ -1,6 +1,18 @@
 import { blank, type Action } from '../core/game'
 import { BODY, INPUT, RAD, clamp, type Settings } from '../config/tuning'
 
+// Continuous at the dead zone and the walk/run threshold, with fixed endpoints.
+export function stickCurve(raw: number, gain: number) {
+  if (raw <= INPUT.dead) return 0
+  if (raw >= 1) return 1
+  const normalized = (raw - INPUT.dead) / (1 - INPUT.dead)
+  const t = Math.pow(normalized, 1 / gain)
+  const knee = 0.63
+  if (t <= knee) return (t / knee) * BODY.walk
+  const u = (t - knee) / (1 - knee),
+    slope = (BODY.walk / knee) * (1 - knee)
+  return BODY.walk + u * (slope + u * (1 - BODY.walk - slope))
+}
 type Hold = { role: string; x: number; y: number; el?: HTMLElement }
 const keys: Record<string, Action> = {
   Space: 'jump',
@@ -57,14 +69,20 @@ export class Controls {
     window.addEventListener('contextmenu', (e) => e.preventDefault())
     for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'selectstart', 'dragstart'])
       document.addEventListener(ev, (e) => e.preventDefault(), { passive: false })
-    document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false })
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!(e.target as Element).closest?.('input[type="range"]')) e.preventDefault()
+      },
+      { passive: false },
+    )
     document.addEventListener('pointerlockchange', () => {
       if (!document.pointerLockElement) this.reset()
     })
     window.addEventListener('devicemotion', (e) => {
       if (!this.active || !settings.gyro || location.protocol !== 'https:' || !e.rotationRate) return
       const r = e.rotationRate,
-        t = clamp(e.interval || 16, 1, 50) * 0.001 * RAD * INPUT.gyro,
+        t = clamp(e.interval || 16, 1, 50) * 0.001 * RAD * INPUT.gyro * settings.gyroGain,
         turn = screen.orientation?.angle ?? (window as Window & { orientation?: number }).orientation ?? 90
       const sign = turn === 270 || turn === -90 ? -1 : 1
       this.state.dx -= (r.beta || 0) * t * sign
@@ -147,12 +165,7 @@ export class Controls {
       const r = this.ring.clientWidth / 2 || INPUT.stick,
         d = Math.hypot(x, y) || 0.01,
         raw = clamp(d / r),
-        m =
-          raw < INPUT.dead
-            ? 0
-            : raw < 0.66
-              ? (raw / 0.66) * BODY.walk
-              : BODY.walk + ((raw - 0.66) / 0.34) * (1 - BODY.walk)
+        m = stickCurve(raw, this.settings.stickGain)
       this.moveX = (x / d) * m
       this.moveY = (-y / d) * m
       this.axes()

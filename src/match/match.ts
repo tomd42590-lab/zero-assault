@@ -127,7 +127,7 @@ export class Match {
       grade: thresholds.find(([n]) => points >= n)?.[1] ?? 'D',
     }
   }
-  step(dt: number, input: Intent) {
+  step(dt: number, input: Intent, frameLook = false) {
     const g = this.game
     if (this.phase === 'idle' || this.phase === 'report') return
     this.remaining = Math.max(0, this.remaining - dt)
@@ -147,7 +147,7 @@ export class Match {
       this.finish('行动超时')
       return
     }
-    g.step(dt, input)
+    g.step(dt, input, frameLook)
     this.registerKills()
     if (g.finished) this.finish(g.player.alive ? '全歼对手' : '阵亡')
   }

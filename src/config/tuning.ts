@@ -150,9 +150,55 @@ export const specs: Record<Gun, Spec> = {
   },
 }
 export type Placement = { x: number; y: number; scale: number; opacity: number }
+export const FEEL = {
+  // Percent settings adjust the input curve, never the weapon's maximum run speed.
+  hip: ['腰射转向', 10, 240],
+  zoom: ['开镜转向', 10, 240],
+  vertical: ['上下灵敏度', 35, 175],
+  gyroGain: ['陀螺仪灵敏度', 20, 250],
+  stickGain: ['摇杆灵敏度', 55, 175],
+  response: ['起停响应', 60, 160],
+  smooth: ['转向平滑', 0, 100],
+  bob: ['步伐晃动', 0, 120],
+} as const
+export type FeelKey = keyof typeof FEEL
+export const PRESETS = {
+  稳定: {
+    hip: 0.81,
+    zoom: 0.58,
+    vertical: 0.78,
+    gyroGain: 0.78,
+    stickGain: 0.85,
+    response: 0.92,
+    smooth: 0.66,
+    bob: 0.26,
+  },
+  均衡: { hip: 1, zoom: 0.72, vertical: 0.92, gyroGain: 1, stickGain: 1, response: 1.04, smooth: 0.32, bob: 0.62 },
+  灵敏: {
+    hip: 1.28,
+    zoom: 0.94,
+    vertical: 1,
+    gyroGain: 1.18,
+    stickGain: 1.32,
+    response: 1.4,
+    smooth: 0.1,
+    bob: 0.5,
+  },
+} satisfies Record<string, Record<FeelKey, number>>
+export const MOTION = {
+  rise: 22,
+  brake: 38,
+  reverse: 33,
+  snap: 0.035,
+  maxSmoothing: 0.025,
+  gait: 14,
+  land: 0.043,
+  landingRate: 15,
+  zoomTime: 0.115,
+  adsBob: 0.18,
+}
 export const defaults = {
-  hip: 1,
-  zoom: 0.72,
+  ...PRESETS.均衡,
   volume: 0.6,
   quality: 1,
   assist: true,

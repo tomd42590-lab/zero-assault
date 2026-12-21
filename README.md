@@ -35,6 +35,10 @@ node tests/offline.mjs
 
 画质的像素比上限为低 1、中 1.45、高 2，持续低帧时只压缩 WebGL 缓冲分辨率，不改变触点和界面；稳定后逐级回升。设置中的调试模式会显示帧率和 AI 视野，关闭后不显示未感知的敌人。耳机更适合判断左右方向。
 
+## 动作调试
+
+主菜单或暂停 → 设置 → 动作调试。可选稳定、均衡、灵敏三档，或分别调腰射、开镜、上下、陀螺仪、摇杆、起停、转向平滑与步伐晃动。训练场左上“动作调试”可以边跑边调：左右箭头换参数，拖动滑块即时生效，下方显示推杆、速度、转向角速度和 FPS。“完成”收起面板并保留设置。平滑为 0 时视角直接响应，摇杆和起停不提升最大跑速。
+
 ## 补充验证
 
 `node --import tsx tests/simulation.ts` 跑 600 游戏秒、54000 步压力仿真。`node --import tsx tests/squad-perf.ts` 单测三档五人 CPU 逻辑，不包含渲染。`node tests/duel.mjs`、`node tests/series.mjs`、`node tests/effects.mjs`、`node tests/audio.mjs` 分别验证五人对局、战报再开、投掷与反馈、离线声场。`node tests/endurance.mjs` 默认实际运行 600 秒，自动操作并复位战斗，统计 WebGL 资源、错误和帧率，不等同于真人连玩。上述浏览器测试在 ARM proot 下使用前述 Firefox 前缀，需先 `npx playwright install firefox`。

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { AIM, BODY, PERF, clamp, type Settings } from '../config/tuning'
+import { AIM, MOTION, PERF, clamp, type Settings } from '../config/tuning'
 import { blocks, PORT } from '../config/port'
 import type { Game, Shot } from '../core/game'
 import { buildHarbor } from './harbor'
@@ -232,7 +232,7 @@ export class View {
     const from = s.who === game.player ? new T.Vector3(m.x, m.y, 0.87).unproject(this.camera) : s.start
     this.marks.mark(game, s, from)
   }
-  render(game: Game, dt: number, menu = false) {
+  render(game: Game, dt: number, menu = false, alpha = 1) {
     const { camera: c, renderer: r } = this,
       p = game.player
     r.info.reset()
@@ -252,14 +252,18 @@ export class View {
     this.marks.holes.visible = !menu
     this.marks.traces.visible = !menu
     const death = clamp(p.deadTime / 0.72),
-      walk = p.speed / BODY.speed
+      walk = p.gait * this.settings.bob * (1 - (1 - MOTION.adsBob) * p.ads)
     if (menu) {
       c.position.set(5.6, 4.25, 18)
       c.lookAt(-3.8, 3, -5)
       c.fov = 54
     } else {
       p.origin(c.position)
-      c.position.y += walk * 0.029 * Math.sin(p.stride * 2.7) - death * 1.05
+      // Interpolate only position. Rotation follows the latest display-frame input.
+      if (!game.endAt && p.lastShot > PERF.step && c.position.distanceToSquared(game.previousEye) < 0.12)
+        c.position.lerp(game.previousEye, 1 - clamp(alpha))
+      c.position.y +=
+        walk * 0.022 * Math.sin(p.stride * 2.7) - death * 1.05 - p.landing * MOTION.land * this.settings.bob
       c.rotation.set(p.pitch + p.kickY - death * 0.24, -p.yaw - p.kickX, death * 1.24, 'YXZ')
       c.fov = p.fov
     }

@@ -1,5 +1,6 @@
 import { Vector3 as V } from 'three'
-import { AIM, BODY, GUNS, RAD, clamp, specs, type Gun } from '../config/tuning'
+import { AIM, BODY, GUNS, MOTION, RAD, clamp, specs, type Gun } from '../config/tuning'
+const ease = (x: number) => x * x * (3 - 2 * x)
 import { Motion, dir, rayBox, wallRay } from './space'
 
 export type Part = 'head' | 'torso' | 'limb'
@@ -47,10 +48,13 @@ export class Fighter extends Motion {
   get mag() {
     return this.ammo[this.gun]
   }
+  zoomBlend = 0
+  gait = 0
+  landing = 0
   get fov() {
-    return (
-      AIM.fov + ((this.gun === 'sniper' ? AIM.zoom[Math.max(0, this.scope - 1)] : AIM.aimFov) - AIM.fov) * this.ads
-    )
+    const scopeFov =
+      this.gun === 'sniper' ? AIM.zoom[0] + (AIM.zoom[1] - AIM.zoom[0]) * ease(this.zoomBlend) : AIM.aimFov
+    return AIM.fov + (scopeFov - AIM.fov) * ease(this.ads)
   }
   get speed() {
     return Math.hypot(this.velocity.x, this.velocity.z)
@@ -64,6 +68,7 @@ export class Fighter extends Motion {
   spawn(x: number, z: number, yaw: number, y = 0) {
     this.reset(x, z, y)
     this.hp = BODY.hp
+    this.zoomBlend = this.gait = this.landing = 0
     this.deadTime = 0
     this.yaw = yaw
     this.pitch = 0
@@ -93,7 +98,7 @@ export class Fighter extends Motion {
     if (!this.owned.includes(g) || g === this.gun) return
     this.gun = g
     this.equip = AIM.swap
-    this.reload = this.scope = this.burst = this.readyAim = this.ads = 0
+    this.reload = this.scope = this.burst = this.readyAim = this.ads = this.zoomBlend = 0
     this.lastShot = 99
   }
   aim() {
@@ -113,6 +118,14 @@ export class Fighter extends Motion {
       return
     }
     this.ads += clamp(this.scope ? 1 - this.ads : -this.ads, -dt / AIM.adsTime, dt / AIM.adsTime)
+    // Preserve the current magnification when closing the scope to avoid a one-frame FOV snap.
+    if (this.scope)
+      this.zoomBlend += clamp(
+        (this.scope === 2 ? 1 : 0) - this.zoomBlend,
+        -dt / MOTION.zoomTime,
+        dt / MOTION.zoomTime,
+      )
+    else if (!this.ads) this.zoomBlend = 0
     this.equip = Math.max(0, this.equip - dt)
     this.cooldown = Math.max(-dt, this.cooldown - dt)
     this.lastShot += dt

@@ -56,6 +56,8 @@ function boot() {
   }
   function freeze() {
     game.utility.cancel()
+    game.resetLook()
+    pref.feel.training(false)
     $('#toast').hidden = true
     controls.active = false
     controls.reset()
@@ -152,6 +154,8 @@ function boot() {
     shopOpen = false
     overlay.hidden = true
     hud.show(true)
+    pref.feel.training(game.training)
+    game.player.origin(game.previousEye)
     controls.reset()
     controls.active = true
     last = performance.now()
@@ -240,10 +244,11 @@ function boot() {
       if (!shopOpen && match.phase === 'buy') hud.draw(game, fps, match)
       return
     }
+    if (!game.endAt) game.look(elapsed, controls.state)
     lag += dt
     while (lag >= PERF.step && mode === 'active') {
-      if (game.training) game.step(PERF.step, controls.state)
-      else match.step(PERF.step, controls.state)
+      if (game.training) game.step(PERF.step, controls.state, true)
+      else match.step(PERF.step, controls.state, true)
       lag -= PERF.step
       if (!game.training && match.phase !== 'combat') break
     }
@@ -254,8 +259,9 @@ function boot() {
     }
     frames++
     view.adapt(elapsed)
-    view.render(game, dt)
+    view.render(game, dt, false, lag / PERF.step)
     hud.draw(game, fps, match)
+    if (game.training) pref.feel.update(game, fps)
     feedback.draw()
   }
   if (import.meta.env.DEV)

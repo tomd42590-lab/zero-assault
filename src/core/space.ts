@@ -1,6 +1,6 @@
 import { Vector3 as V } from 'three'
 import { blocks, PORT, type Block } from '../config/port'
-import { BODY, clamp } from '../config/tuning'
+import { BODY, MOTION, clamp } from '../config/tuning'
 
 export const up = new V(0, 1, 0)
 export const dir = (yaw: number, pitch = 0, out = new V()) =>
@@ -35,13 +35,21 @@ export class Motion {
     this.duck = false
     this.eye = BODY.eye
   }
-  step(dt: number, mx: number, mz: number, jump = false, crouch = false) {
+  step(dt: number, mx: number, mz: number, jump = false, crouch = false, response = 0) {
     const { pos: p, velocity: v } = this,
       r = BODY.radius
     this.duck = crouch || (this.duck && !clearAt(p, BODY.height))
     this.eye += ((this.duck ? BODY.duckEye : BODY.eye) - this.eye) * (1 - Math.exp(-BODY.eyeRate * dt))
     const accel = (this.grounded ? (mx || mz ? BODY.acceleration : BODY.brake) : BODY.airControl) * dt
-    const k = Math.min(1, accel / (Math.hypot(mx - v.x, mz - v.z) || 1))
+    const rate = !(mx || mz) ? MOTION.brake : mx * v.x + mz * v.z < 0 ? MOTION.reverse : MOTION.rise
+    const distance = Math.hypot(mx - v.x, mz - v.z)
+    // Player-only ground response. Bots retain their tested acceleration and air control.
+    const k =
+      response && this.grounded
+        ? distance < MOTION.snap
+          ? 1
+          : 1 - Math.exp(-dt * rate * response)
+        : Math.min(1, accel / (distance || 1))
     v.x += (mx - v.x) * k
     v.z += (mz - v.z) * k
     if (jump && this.grounded && !this.duck) {

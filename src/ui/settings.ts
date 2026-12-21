@@ -2,6 +2,7 @@ import { apply, type Controls } from '../input/pointer'
 import { defaults, type Settings } from '../config/tuning'
 import { $, type Hud } from './hud'
 import { icon } from './icons'
+import { FeelPanel } from './feel'
 const key = 'zero-assault-v1'
 export function readSettings(): Settings {
   try {
@@ -13,12 +14,14 @@ export function readSettings(): Settings {
 export class Preferences {
   panel = $('#overlay')
   selected?: HTMLElement
+  feel: FeelPanel
   constructor(
     public s: Settings,
     public controls: Controls,
     public hud: Hud,
     public refresh: () => void,
   ) {
+    this.feel = new FeelPanel(s, controls, () => this.save())
     controls.editButton = (el) => this.select(el)
     controls.save = () => this.save()
   }
@@ -49,7 +52,8 @@ export class Preferences {
     p.innerHTML = `<section class="sheet preferences"><header><button class="minimal" id="back">${icon('back')}</button><h2>操作设置</h2><small>自动保存</small></header><div class="prefs"><div>
     ${(Object.keys(ranges) as (keyof typeof ranges)[]).map((k) => `<label>${ranges[k]}<output>${Math.round(s[k] * 100)}%</output></label><input id="${k}" type="range" min="${k === 'volume' ? 0 : 10}" max="${k === 'volume' ? 100 : 240}" value="${s[k] * 100}">`).join('')}
     <label>渲染画质</label><div class="options">${['低', '中', '高'].map((l, i) => `<button data-q="${i}" class="${s.quality === i ? 'selected' : ''}">${l}</button>`).join('')}</div></div>
-    <div>${(Object.keys(flags) as (keyof typeof flags)[]).map((k) => `<button id="${k}" class="toggle ${s[k] ? 'selected' : ''}">${flags[k]}<i></i></button>`).join('')}<button id="edit" class="sub">按键布局 ${icon('arrow')}</button></div></div></section>`
+    <div>${(Object.keys(flags) as (keyof typeof flags)[]).map((k) => `<button id="${k}" class="toggle ${s[k] ? 'selected' : ''}">${flags[k]}<i></i></button>`).join('')}<div class="feelLinks"><button id="feel" class="sub">动作调试</button><button id="edit" class="sub">按键布局</button></div></div></div></section>`
+    $('#feel').onclick = () => this.feel.show(() => this.show(back))
     $('#back').onclick = back
     $('#edit').onclick = () => this.edit(() => this.show(back))
     for (const k of Object.keys(ranges) as (keyof typeof ranges)[]) {

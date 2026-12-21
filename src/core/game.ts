@@ -1,6 +1,6 @@
 import { Vector3 as V } from 'three'
 import { PORT } from '../config/port'
-import { AIM, BODY, INPUT, GUNS, clamp, type Gun, type Settings } from '../config/tuning'
+import { AIM, BODY, INPUT, MOTION, GUNS, clamp, type Gun, type Settings } from '../config/tuning'
 import { Fighter, cast, damage, scatter, type Hit } from './combat'
 import { hasSight, clearAt } from './space'
 import { Utility, segmentInSmoke } from './utility'
@@ -53,6 +53,7 @@ export class Game {
     this.contacts.clear()
     this.nextSound = []
     const p = this.player
+    this.resetLook()
     p.spawn(...PORT.player, 0)
     p.arm(['pistol', 'knife'])
     this.stats = score()
@@ -130,6 +131,7 @@ export class Game {
     this.stats = score()
     this.crouch = false
     const p = this.player
+    this.resetLook()
     p.spawn(...PORT.player, 0)
     p.arm([...GUNS])
     p.gun = 'rifle'
@@ -228,7 +230,37 @@ export class Game {
     this.onShot({ who: f, start: o, hit, amount: dealt, killed })
     if (b) this.onDamage(f, b, dealt, false, hit.part === 'head')
   }
-  step(dt: number, input: Intent) {
+  readonly previousEye = new V()
+  private turnX = 0
+  private turnY = 0
+  turnRate = 0
+  resetLook() {
+    this.turnX = this.turnY = this.turnRate = 0
+  }
+  // Input is integrated once per displayed frame, even when a 120 Hz display outruns the 90 Hz physics clock.
+  look(dt: number, input: Intent) {
+    const p = this.player,
+      s = this.settings
+    if (!p.alive || !dt) {
+      this.resetLook()
+      return
+    }
+    if (input.dx || input.dy) {
+      const gain = (s.hip + ((s.zoom * p.fov) / AIM.fov - s.hip) * p.ads) * this.assist()
+      this.turnX += input.dx * gain
+      this.turnY += input.dy * gain * s.vertical
+      input.dx = input.dy = 0
+    }
+    const k = s.smooth > 0 ? 1 - Math.exp(-dt / (s.smooth * MOTION.maxSmoothing)) : 1
+    const x = Math.abs(this.turnX) < 1e-5 ? this.turnX : this.turnX * k
+    const y = Math.abs(this.turnY) < 1e-5 ? this.turnY : this.turnY * k
+    this.turnX -= x
+    this.turnY -= y
+    p.yaw += x
+    p.pitch = clamp(p.pitch - y, -INPUT.pitchLimit, INPUT.pitchLimit)
+    this.turnRate += (Math.hypot(x, y) / dt - this.turnRate) * (1 - Math.exp(-dt * 16))
+  }
+  step(dt: number, input: Intent, frameLook = false) {
     if (this.finished) return
     this.time += dt
     if (!this.training && (!this.player.alive || !this.targets.some((b) => b.alive))) {
@@ -273,16 +305,27 @@ export class Game {
       }
     }
     input.actions.length = 0
-    if (input.dx || input.dy) {
-      const sens = (p.scope ? (s.zoom * p.fov) / AIM.fov : s.hip) * this.assist()
-      p.yaw += input.dx * sens
-      p.pitch = clamp(p.pitch - input.dy * sens, -INPUT.pitchLimit, INPUT.pitchLimit)
-      input.dx = input.dy = 0
-    }
-    const speed = BODY.speed * p.spec.speed * (this.crouch ? BODY.crouch : p.scope ? 0.65 : 1)
+    if (!frameLook) this.look(dt, input)
+    const speed = BODY.speed * p.spec.speed * (this.crouch ? BODY.crouch : 1 - 0.35 * p.ads)
     const c = Math.cos(p.yaw),
       si = Math.sin(p.yaw)
-    p.step(dt, (input.x * c + input.y * si) * speed, (input.x * si - input.y * c) * speed, jump, this.crouch)
+    p.origin(this.previousEye)
+    const ox = p.pos.x,
+      oz = p.pos.z,
+      fall = p.velocity.y,
+      wasGrounded = p.grounded
+    p.step(
+      dt,
+      (input.x * c + input.y * si) * speed,
+      (input.x * si - input.y * c) * speed,
+      jump,
+      this.crouch,
+      s.response,
+    )
+    const actual = p.grounded ? Math.min(1, Math.hypot(p.pos.x - ox, p.pos.z - oz) / (dt * BODY.speed)) : 0
+    p.gait += (actual - p.gait) * (1 - Math.exp(-dt * MOTION.gait))
+    if (!wasGrounded && p.grounded) p.landing = clamp(-fall / BODY.jump)
+    p.landing *= Math.exp(-dt * MOTION.landingRate)
     p.tick(dt, this.training, !!(input.x || input.y))
     if (s.auto && !this.utility.blind[0]) {
       const o = p.origin(),
