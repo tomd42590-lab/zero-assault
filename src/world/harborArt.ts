@@ -195,7 +195,7 @@ export class Stencils {
     ctx.translate(x + 4, y + 4)
     ctx.beginPath()
     ctx.rect(0, 0, 248, 120)
-    ctx.clip()
+    ctx.clip?.()
     const paper = '#fff2d3',
       gold = '#ffbc42',
       dark = '#172839'
@@ -395,20 +395,27 @@ export function apron(scene: THREE.Scene, blocks: readonly Block[]) {
   const grain = document.createElement('canvas')
   grain.width = grain.height = 192
   const g = grain.getContext('2d')!
-  const pixels = g.createImageData(192, 192)
-  for (let k = 0; k < pixels.data.length; k += 4) {
-    const c = rng() < 0.6 ? 22 : 240
-    pixels.data[k] = c
-    pixels.data[k + 1] = c
-    pixels.data[k + 2] = c
-    pixels.data[k + 3] = rng() * 28
+  if (
+    typeof g?.createImageData === 'function' &&
+    typeof g.putImageData === 'function' &&
+    typeof ctx.createPattern === 'function' &&
+    typeof ctx.resetTransform === 'function'
+  ) {
+    const pixels = g.createImageData(192, 192)
+    for (let k = 0; k < pixels.data.length; k += 4) {
+      const c = rng() < 0.6 ? 22 : 240
+      pixels.data[k] = c
+      pixels.data[k + 1] = c
+      pixels.data[k + 2] = c
+      pixels.data[k + 3] = rng() * 28
+    }
+    g.putImageData(pixels, 0, 0)
+    ctx.save()
+    ctx.resetTransform()
+    ctx.fillStyle = ctx.createPattern(grain, 'repeat')!
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.restore()
   }
-  g.putImageData(pixels, 0, 0)
-  ctx.save()
-  ctx.resetTransform()
-  ctx.fillStyle = ctx.createPattern(grain, 'repeat')!
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.restore()
 
   // All projected polygons wind in the same direction and share one fill. This
   // keeps overlapping cast shadows from adding up to black at stacked boxes.
@@ -439,13 +446,14 @@ export function apron(scene: THREE.Scene, blocks: readonly Block[]) {
     if (b.y > 0.01 || b.kind === 'ramp') continue
     for (const margin of [0.48, 0.24, 0.09]) rect(b.x, b.z, b.w + margin, b.d + margin, '#14283d32')
   }
-  for (const z of [-11, 0, 11]) {
-    const pool = ctx.createRadialGradient(12.4, z, 0, 12.4, z, 4.8)
-    pool.addColorStop(0, '#8bf1f54a')
-    pool.addColorStop(1, '#69dafe00')
-    ctx.fillStyle = pool
-    ctx.fillRect(8, z - 5, 9.3, 10)
-  }
+  if (typeof ctx.createRadialGradient === 'function')
+    for (const z of [-11, 0, 11]) {
+      const pool = ctx.createRadialGradient(12.4, z, 0, 12.4, z, 4.8)
+      pool.addColorStop(0, '#8bf1f54a')
+      pool.addColorStop(1, '#69dafe00')
+      ctx.fillStyle = pool
+      ctx.fillRect(8, z - 5, 9.3, 10)
+    }
   material.map = texture(canvas)
   material.color.set(0xffffff)
 }

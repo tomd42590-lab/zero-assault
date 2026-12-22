@@ -9,7 +9,9 @@
     "build": "npm run check && vite build && node tools/standalone.mjs",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
-    "e2e": "node tests/browser.mjs"
+    "e2e": "node tests/browser.mjs",
+    "build:wx": "npm run check && node tools/wechat.mjs",
+    "test:wx": "node tests/wechat.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
@@ -17,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^22.15.0",
     "@types/three": "0.180.0",
+    "esbuild": "0.28.2",
     "playwright": "1.49.1",
     "prettier": "^3.6.2",
     "tsx": "^4.20.6",

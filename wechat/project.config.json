@@ -1,0 +1,8 @@
+{
+  "description": "零点突击 · 微信小游戏调试工程",
+  "projectname": "zero-assault-wx",
+  "compileType": "game",
+  "appid": "touristappid",
+  "setting": {"es6": false, "minified": false, "urlCheck": true, "enhance": false},
+  "packOptions": {"ignore": []}
+}

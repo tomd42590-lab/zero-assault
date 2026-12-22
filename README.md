@@ -35,6 +35,12 @@ node tests/offline.mjs
 
 画质的像素比上限为低 1、中 1.45、高 2，持续低帧时只压缩 WebGL 缓冲分辨率，不改变触点和界面；稳定后逐级回升。设置中的调试模式会显示帧率和 AI 视野，关闭后不显示未感知的敌人。耳机更适合判断左右方向。
 
+## 微信小游戏调试版 WX 01
+
+- 浏览器版和小游戏有独立入口，共用地图、Three.js 模型、模拟、AI、音效和对局规则。安装依赖后运行 `npm run build:wx`，导入 `artifacts/wechat-game/`，不要导入工程根目录。静态配置与新手步骤在 `wechat/`。依赖在构建时内联；微信端无远程脚本、无需开发者工具构建 npm。调试占位 AppID 不能上传或验证商业能力。
+- `src/wechat/` 中的 `bridge.ts` 由 esbuild 单独注入小游戏；离屏 Canvas 合成 UI，`wx.onTouch*` 代替浏览器指针事件。此版本只支持 WebGL 2，尚不提供完整网页 UI、按键编辑、陀螺仪或实时悬浮灵敏度面板。
+- 运行 `npm run test:wx` 测试打包后的游戏，脚本在浏览器中模拟 wx 接口并使用真实 WebGL 2。ARM proot 上使用下述 Firefox 环境前缀。该测试不是微信官方工具或真机测试。
+
 ## 选择地图
 
 主菜单直接点「废弃港口」或「赤峡电站」即可切换预览，再进入训练场或开始对战。对局设置中也可切换，选择会保存在当前浏览器。赤峡电站直达：https://zero-assault.deed.page/?map=canyon ，港口直达：https://zero-assault.deed.page/?map=port 。
